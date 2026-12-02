@@ -221,6 +221,18 @@ html.glass-on .stat-tile {
   will-change: auto;
 }
 
+/* A glass card is a stacking context (backdrop-filter), so an in-card popover
+   would otherwise lose to later sibling cards that share the same z-index:auto
+   and come after it in DOM order. Raise the owning card while its popover is
+   open (or focused) so the list floats above everything. */
+html.glass-on .glass-card:has([aria-expanded='true']),
+html.glass-on .glass-card:focus-within,
+html.glass-on .card:has([aria-expanded='true']),
+html.glass-on .card:focus-within {
+  position: relative;
+  z-index: 30;
+}
+
 /* =============================================================
    3. Card material — one class for every panel surface
    ============================================================= */
@@ -277,10 +289,13 @@ html.glass-on .specimen-card:active {
 /* =============================================================
    4. Small controls — pills, chips, badges, inputs, buttons
    ============================================================= */
-html.glass-on .qpill,
-html.glass-on .chip,
-html.glass-on .badge,
-html.glass-on .option-row,
+/* State-filled variants keep their own material: these rules would otherwise
+   out-specify .qpill-selected / .badge-primary and strip the colored fill
+   while the white text stayed, which is invisible in light mode. */
+html.glass-on .qpill:not(.qpill-selected):not(.qpill-selected-danger):not(.is-on),
+html.glass-on .chip:not([aria-pressed='true']):not(.is-on),
+html.glass-on .badge:not([class*='badge-']),
+html.glass-on .option-row:not(.is-selected):not(.is-correct):not(.is-incorrect):not(.is-locked),
 html.glass-on .input,
 html.glass-on .textarea,
 html.glass-on .select,

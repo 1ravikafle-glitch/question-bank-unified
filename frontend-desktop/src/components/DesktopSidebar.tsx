@@ -357,8 +357,19 @@ const DesktopSidebar: React.FC = () => {
     if (!nav || !row) { lensRef.current?.hide(); return; }
     const tone = getComputedStyle(row).getPropertyValue('--tone').trim();
     if (tone) lensRef.current?.setTone(tone);
+    /* Rect-based, relative to the lens' own containing block (the nav).
+       offsetLeft/offsetTop resolve against whatever offsetParent they happen
+       to hit, which is not always the nav and lands the lens on the group
+       label instead of the active row. */
+    const nb = nav.getBoundingClientRect();
+    const rb = row.getBoundingClientRect();
     lensRef.current?.setTarget(
-      { x: row.offsetLeft, y: row.offsetTop, w: row.offsetWidth, h: row.offsetHeight },
+      {
+        x: rb.left - nb.left + nav.scrollLeft,
+        y: rb.top - nb.top + nav.scrollTop,
+        w: rb.width,
+        h: rb.height,
+      },
       { instant },
     );
   }, []);
