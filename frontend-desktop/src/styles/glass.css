@@ -1,15 +1,19 @@
 /* =============================================================
    Liquid Glass — desktop design layer
    -------------------------------------------------------------
-   Usage: the chrome content is placed INSIDE <liquid-glass> as
-   light-DOM children (the library's intended pattern). The glass
-   is drawn in the element's shadow root behind the slotted
-   content, so there is no z-index/stacking fight and clicks,
-   focus and roles are untouched.
+   Structure the wrapper renders:
 
-   Everything is gated by html.glass-on (set in main.tsx when
-   glassEnabled()). Without it the app keeps its prior look via
-   the *-fallback hosts below.
+     <div class="lg-host[-row|-auto] lg-pill">   <- real div, owns layout
+       <liquid-glass variant shape scheme .../> <- absolute fill material
+       <div class="lg-content[-row|-inline]">   <- the real content
+     </div>
+
+   React 18 lowercases attribute names on custom elements, so the layout
+   lives on ordinary divs; the glass is only the material, absolutely
+   positioned behind the content (no z-index fight).
+
+   Gated by html.glass-on; without it the *-fallback classes (on the same
+   host div) carry the previous translucent material.
    ============================================================= */
 
 :root {
@@ -20,6 +24,8 @@
   --lg-rim: inset 0 0 0 1px hsl(0 0% 100% / 0.35),
             inset 0 1px 0 hsl(0 0% 100% / 0.45);
   --lg-lift: 0 8px 30px hsl(0 0% 0% / 0.10), 0 2px 8px hsl(0 0% 0% / 0.06);
+  /* Glass strength: 0..1, driven from Settings → Settings › Liquid Glass. */
+  --lg-amount: 1;
 }
 .dark {
   --lg-tint: 150 10% 12% / 0.66;
@@ -29,24 +35,22 @@
   --lg-lift: 0 8px 30px hsl(0 0% 0% / 0.45), 0 2px 8px hsl(0 0% 0% / 0.35);
 }
 
-/* ---- 1. Glass host layouts (content is slotted above the material) ---- */
-/* Column host: sidebar, dropdown. */
-liquid-glass.lg-host {
+/* ---- 1. Hosts (real divs) + glass fill ------------------------- */
+.lg-host,
+.lg-host-row,
+.lg-host-auto,
+.lg-pill {
+  position: relative;
+  min-height: 0;
+}
+.lg-host {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
-  min-height: 0;
+  overflow: hidden;
 }
-liquid-glass.lg-host::part(content) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-}
-/* Row host: header. */
-liquid-glass.lg-host-row {
+.lg-host-row {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -54,7 +58,50 @@ liquid-glass.lg-host-row {
   width: 100%;
   height: 100%;
 }
-liquid-glass.lg-host-row::part(content) {
+.lg-host-auto {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: visible;
+}
+.lg-pill {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* The glass element is material only: fill the host, stay behind content. */
+.lg-host > liquid-glass,
+.lg-host-row > liquid-glass,
+.lg-host-auto > liquid-glass,
+.lg-pill > liquid-glass {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+}
+
+/* Content sits above the material. */
+.lg-content,
+.lg-content-auto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.lg-content-row {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -62,29 +109,27 @@ liquid-glass.lg-host-row::part(content) {
   flex: 1;
   width: 100%;
 }
-/* Auto-height column host: dropdown menu. */
-liquid-glass.lg-host-auto {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-liquid-glass.lg-host-auto::part(content) {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+.lg-content-inline {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---- 2. CSS glass material for cards + controls ---------------- */
+/* Strength: tint alpha and blur scale with --lg-amount (Settings slider). */
 html.glass-on .card,
 html.glass-on .stat-tile,
 html.glass-on .subject-card,
 html.glass-on .specimen-card,
 html.glass-on .activity-item,
 html.glass-on .quiz-qbox {
-  background-color: hsl(var(--lg-tint));
+  background-color: hsl(0 0% 94.5% / calc(0.72 * var(--lg-amount)));
   background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.10), hsl(0 0% 100% / 0));
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: blur(calc(10px * var(--lg-amount))) saturate(180%);
+  -webkit-backdrop-filter: blur(calc(10px * var(--lg-amount))) saturate(180%);
   box-shadow: var(--lg-rim), var(--lg-lift);
 }
 html.dark.glass-on .card,
@@ -93,7 +138,18 @@ html.dark.glass-on .subject-card,
 html.dark.glass-on .specimen-card,
 html.dark.glass-on .activity-item,
 html.dark.glass-on .quiz-qbox {
+  background-color: hsl(150 10% 12% / calc(0.66 * var(--lg-amount)));
   background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.04), hsl(0 0% 100% / 0));
+}
+
+html.glass-on .qpill,
+html.glass-on .chip,
+html.glass-on .badge,
+html.glass-on .option-row {
+  background-color: hsl(0 0% 94.5% / calc(0.72 * var(--lg-amount)));
+  backdrop-filter: blur(calc(6px * var(--lg-amount))) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(6px * var(--lg-amount))) saturate(160%);
+  box-shadow: var(--lg-rim);
 }
 
 html.glass-on .dropdown-menu,
@@ -111,9 +167,9 @@ html.glass-on .category-dropdown-btn {
 html.glass-on .input,
 html.glass-on .textarea,
 html.glass-on .select {
-  background-color: hsl(var(--lg-tint));
-  backdrop-filter: var(--lg-blur-soft);
-  -webkit-backdrop-filter: var(--lg-blur-soft);
+  background-color: hsl(0 0% 94.5% / calc(0.72 * var(--lg-amount)));
+  backdrop-filter: blur(calc(6px * var(--lg-amount))) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(6px * var(--lg-amount))) saturate(160%);
 }
 html.glass-on .input:focus,
 html.glass-on .textarea:focus,
@@ -124,20 +180,22 @@ html.glass-on .select:focus {
 html.glass-on .btn-outline,
 html.glass-on .btn-ghost,
 html.glass-on .btn-icon {
-  background-color: hsl(var(--lg-tint));
-  backdrop-filter: var(--lg-blur-soft);
-  -webkit-backdrop-filter: var(--lg-blur-soft);
+  background-color: hsl(0 0% 94.5% / calc(0.72 * var(--lg-amount)));
+  backdrop-filter: blur(calc(6px * var(--lg-amount))) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(6px * var(--lg-amount))) saturate(160%);
   box-shadow: var(--lg-rim);
 }
 html.glass-on .btn-primary {
   background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.18), hsl(0 0% 100% / 0));
 }
 
-/* Liquid press. */
+/* ---- 3. Liquid press ------------------------------------------- */
 html.glass-on .btn,
 html.glass-on .card-hover,
 html.glass-on .subject-card,
-html.glass-on .specimen-card {
+html.glass-on .specimen-card,
+html.glass-on .qpill,
+html.glass-on .chip {
   transition: transform var(--dur-standard, 220ms) var(--ease-standard, ease),
     box-shadow var(--dur-standard, 220ms) var(--ease-standard, ease),
     background-color var(--dur-instant, 120ms) ease;
@@ -145,16 +203,50 @@ html.glass-on .specimen-card {
 @media (hover: hover) {
   html.glass-on .btn:hover:not(:disabled),
   html.glass-on .subject-card:hover,
-  html.glass-on .specimen-card:hover {
+  html.glass-on .specimen-card:hover,
+  html.glass-on .qpill:hover,
+  html.glass-on .chip:hover {
     transform: translateY(-1px);
   }
 }
 html.glass-on .btn:active:not(:disabled),
 html.glass-on .subject-card:active,
-html.glass-on .specimen-card:active {
+html.glass-on .specimen-card:active,
+html.glass-on .qpill:active,
+html.glass-on .chip:active {
   transform: scale(0.98);
 }
 
+/* ---- 4. Fallback material (glass disabled / reduced transparency) ---- */
+.sidebar-material-fallback {
+  background: hsl(var(--background) / 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+.dark .sidebar-material-fallback { background: hsl(var(--card) / 0.85); }
+.lg-header-fallback {
+  background: hsl(var(--background) / 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+.lg-popover-fallback {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.dark .lg-popover-fallback { background: rgba(15, 26, 20, 0.94); }
+.lg-pill-fallback {
+  border-radius: 999px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.dark .lg-pill-fallback {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid hsl(255, 255, 255 / 0.1);
+}
+
+/* ---- 5. Range sliders: glass track + liquid thumb -------------- */
 html.glass-on input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
@@ -184,55 +276,34 @@ html.glass-on input[type='range']::-moz-range-thumb {
   cursor: grab;
 }
 
-/* ---- 3. Fallback hosts (glass disabled / reduced transparency) ----
-   Same layout as the glass host, with the pre-glass translucent material. */
-.sidebar-material-fallback,
-.lg-header-fallback,
-.lg-popover-fallback {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-.sidebar-material-fallback {
-  background: hsl(var(--background) / 0.82);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-.dark .sidebar-material-fallback {
-  background: hsl(var(--card) / 0.85);
-}
-.lg-header-fallback {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  background: hsl(var(--background) / 0.82);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-.lg-popover-fallback {
-  height: auto;
-  background: rgba(255, 255, 255, 0.92);
-}
-.dark .lg-popover-fallback {
-  background: rgba(15, 26, 20, 0.94);
-}
-
-/* ---- 4. Reduced motion: no press motion, keep the material ---- */
+/* ---- 6. Reduced motion: no press motion, keep the material ------ */
 @media (prefers-reduced-motion: reduce) {
   html.glass-on .btn,
   html.glass-on .card-hover,
   html.glass-on .subject-card,
-  html.glass-on .specimen-card {
+  html.glass-on .specimen-card,
+  html.glass-on .qpill,
+  html.glass-on .chip {
     transition: none !important;
   }
   html.glass-on .btn:hover:not(:disabled),
   html.glass-on .subject-card:hover,
   html.glass-on .specimen-card:hover,
+  html.glass-on .qpill:hover,
+  html.glass-on .chip:hover,
   html.glass-on .btn:active:not(:disabled),
   html.glass-on .subject-card:active,
-  html.glass-on .specimen-card:active {
+  html.glass-on .specimen-card:active,
+  html.glass-on .qpill:active,
+  html.glass-on .chip:active {
     transform: none !important;
   }
+}
+
+/* ---- 7. Glass strength dims the chrome material too -------------- */
+html.glass-on .lg-host > liquid-glass::part(glass),
+html.glass-on .lg-host-row > liquid-glass::part(glass),
+html.glass-on .lg-host-auto > liquid-glass::part(glass),
+html.glass-on .lg-pill > liquid-glass::part(glass) {
+  opacity: var(--lg-amount);
 }

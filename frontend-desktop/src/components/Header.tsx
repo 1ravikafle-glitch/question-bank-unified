@@ -253,6 +253,7 @@ const Header: React.FC = () => {
           >
             {/* Liquid Glass host: menu content sits above the material */}
             <LiquidGlass
+              host="auto"
               className="lg-host-auto"
               shape="rect"
               radius={GLASS.radiusPx}
@@ -445,6 +446,7 @@ const Header: React.FC = () => {
       >
         {/* Liquid Glass host: header content sits above the material */}
         <LiquidGlass
+          host="row"
           className="lg-host-row"
           variant={GLASS.variant}
           scheme={darkMenu ? 'dark' : 'light'}
@@ -476,29 +478,17 @@ const Header: React.FC = () => {
           <motion.div
             ref={triggerRef}
             tabIndex={-1}
-            style={{
-              height: 44,
-              minWidth: 44,
-              borderRadius: 999,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              padding: '0 14px 0 6px',
-              flexDirection: 'row',
-              background: darkMenu
-                ? menuOpen ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.06)'
-                : 'hsl(var(--card))',
-              border: darkMenu ? '1px solid rgba(255,255,255,0.10)' : '1px solid hsl(var(--border))',
-              backdropFilter: 'blur(18px)',
-              WebkitBackdropFilter: 'blur(18px)',
-              boxShadow: menuOpen
-                ? '0 4px 16px rgba(0,0,0,0.32)'
-                : '0 2px 10px rgba(0,0,0,0.25)',
-              flexShrink: 0,
-            }}
+            style={{ flexShrink: 0, display: 'inline-flex' }}
             aria-label="User account"
           >
+            {/* Liquid Glass capsule: the avatar + id sit on the material */}
+            <LiquidGlass
+              host="inline"
+              className="lg-pill"
+              shape="capsule"
+              scheme={darkMenu ? 'dark' : 'light'}
+              fallbackClassName="lg-pill-fallback"
+            >
             {/* E avatar: day/night toggle (positions stay fixed) */}
             <motion.button
               type="button"
@@ -553,6 +543,7 @@ const Header: React.FC = () => {
             >
               {userId}
             </motion.button>
+            </LiquidGlass>
           </motion.div>
         )}
         </LiquidGlass>

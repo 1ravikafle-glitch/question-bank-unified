@@ -8,6 +8,7 @@ import { useSound } from '@/context/SoundContext';
 import { useSfx } from '@/hooks/useSfx';
 import { useLang, type Lang } from '@/context/LanguageContext';
 import { useQuizPrefs } from '@/quizPrefs';
+import { glassEnabled, getGlassAmount, setGlassAmount, GLASS_AMOUNT_MIN, GLASS_AMOUNT_MAX } from '@/config/glass';
 import { staggerParent, sectionRise, useReducedMotion } from '@/motion';
 import { authMe, authUpdateEmail, authSendVerification, authConfirmEmail, fetchMyFeedback, sendFeedback } from '@/services/api';
 
@@ -76,6 +77,8 @@ const Settings: React.FC = () => {
   const [quizPrefs, setQuizPrefs] = useQuizPrefs();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const glassAvailable = glassEnabled();
+  const [glassAmount, setGlassAmountState] = useState(() => Math.round(getGlassAmount() * 100));
 
   const themes: { value: ThemeMode; label: string; hint: string }[] = [
     { value: 'light', label: 'Light', hint: 'Bright paper surfaces' },
@@ -150,6 +153,46 @@ const Settings: React.FC = () => {
               </span>
             </button>
           ))}
+        </div>
+      </motion.section>
+
+      {/* Liquid Glass */}
+      <motion.section variants={reduced ? undefined : sectionRise} style={{ marginBottom: 16 }} aria-label="Liquid Glass">
+        <h2 style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'hsl(var(--muted-foreground))', margin: '0 0 8px 4px' }}>
+          Liquid Glass
+        </h2>
+        <div style={card}>
+          <div style={{ ...row, border: 'none', flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+            <span style={{ flex: 1 }}>
+              <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Glass intensity</span>
+              <span style={{ display: 'block', fontSize: 12.5, color: 'hsl(var(--muted-foreground))' }}>
+                How strong the translucent blur and tint are, everywhere — the sidebar, header, cards and controls.
+              </span>
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <input
+                type="range"
+                min={GLASS_AMOUNT_MIN * 100}
+                max={GLASS_AMOUNT_MAX * 100}
+                step={1}
+                value={glassAmount}
+                onChange={(e) => {
+                  const applied = setGlassAmount(Number(e.target.value) / 100);
+                  setGlassAmountState(Math.round(applied * 100));
+                }}
+                aria-label="Glass intensity"
+                style={{ flex: 1 }}
+              />
+              <span style={{ minWidth: 46, textAlign: 'right', fontSize: 13, fontWeight: 700, color: 'hsl(var(--foreground))' }}>
+                {glassAmount}%
+              </span>
+            </div>
+            {!glassAvailable && (
+              <span style={{ display: 'block', fontSize: 12, color: 'hsl(var(--muted-foreground))' }}>
+                Your system asks for reduced transparency, so the app keeps solid surfaces. Glass returns when that setting is off.
+              </span>
+            )}
+          </div>
         </div>
       </motion.section>
 

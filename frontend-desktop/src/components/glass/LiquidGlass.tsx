@@ -3,21 +3,27 @@ import '@shayxo.dev/liquidglass';
 import { glassEnabled } from '@/config/glass';
 
 /**
- * Thin typed wrapper around the framework-agnostic <liquid-glass> element
- * (the Liquid Glass web component). Content stays ordinary light-DOM children:
- * clicks, focus, roles and accessible names are untouched — the glass is drawn
- * behind them in the element's shadow root and never takes pointer events.
+ * Thin wrapper around the framework-agnostic <liquid-glass> element
+ * (the Liquid Glass web component).
  *
- * React 18 sets attributes (not properties) on custom elements, which is all the
- * HTML engine needs. The canvas engine (and its 7.3 MB wasm) is intentionally
- * never requested here.
+ * React 18 lowercases attribute names on custom elements, so the layout lives
+ * on an ordinary div; the element itself is only the material, absolutely
+ * positioned behind the content:
+ *
+ *   <div class=lg-host>            <- layout (React handles this class fine)
+ *     <liquid-glass variant .../>  <- material, absolute fill, pointer-events none
+ *     <div class=lg-content>...</div>  <- the real content (clicks, focus, aria)
+ *   </div>
+ *
+ * Content stays ordinary light-DOM children, so clicks, focus, roles and
+ * accessible names are untouched. The canvas engine (and its 7.3 MB wasm) is
+ * never requested — this always uses engine="html".
  */
 
 type Variant = 'regular' | 'clear';
 type Shape = 'capsule' | 'rect';
 type Scheme = 'auto' | 'light' | 'dark';
-type Engine = 'html' | 'canvas';
-type Lensing = 'auto' | 'off';
+type Host = 'column' | 'row' | 'auto' | 'inline';
 
 export interface LiquidGlassProps {
   children?: React.ReactNode;
@@ -26,14 +32,21 @@ export interface LiquidGlassProps {
   radius?: number | string;
   tint?: string;
   scheme?: Scheme;
-  engine?: Engine;
-  lensing?: Lensing;
+  /** Layout of the host/content pair. */
+  host?: Host;
   interactive?: boolean;
   className?: string;
   style?: React.CSSProperties;
-  /** Extra fallback material class/style used when glass is disabled. */
+  /** Extra material class used on the host div when glass is disabled. */
   fallbackClassName?: string;
 }
+
+const CONTENT_CLASS: Record<Host, string> = {
+  column: 'lg-content',
+  auto: 'lg-content-auto',
+  row: 'lg-content-row',
+  inline: 'lg-content-inline',
+};
 
 const LiquidGlass: React.FC<LiquidGlassProps> = ({
   children,
@@ -42,8 +55,7 @@ const LiquidGlass: React.FC<LiquidGlassProps> = ({
   radius,
   tint,
   scheme = 'auto',
-  engine = 'html',
-  lensing = 'auto',
+  host = 'column',
   interactive = false,
   className,
   style,
@@ -58,20 +70,17 @@ const LiquidGlass: React.FC<LiquidGlassProps> = ({
   }
 
   return (
-    <liquid-glass
-      variant={variant}
-      shape={shape}
-      radius={radius}
-      tint={tint}
-      scheme={scheme}
-      engine={engine}
-      lensing={lensing}
-      interactive={interactive ? '' : undefined}
-      className={className}
-      style={style}
-    >
-      {children}
-    </liquid-glass>
+    <div className={className} style={style}>
+      <liquid-glass
+        variant={variant}
+        shape={shape}
+        radius={radius}
+        tint={tint}
+        scheme={scheme}
+        interactive={interactive ? '' : undefined}
+      />
+      <div className={CONTENT_CLASS[host]}>{children}</div>
+    </div>
   );
 };
 
@@ -86,8 +95,6 @@ declare module 'react' {
         radius?: number | string;
         tint?: string;
         scheme?: string;
-        engine?: string;
-        lensing?: string;
         interactive?: string;
       };
     }

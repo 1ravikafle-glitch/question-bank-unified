@@ -403,6 +403,7 @@ const DesktopSidebar: React.FC = () => {
 
       {/* Liquid Glass host: brand + nav are slotted above the material */}
       <LiquidGlass
+        host="column"
         className="lg-host sidebar-material"
         variant={GLASS.variant}
         scheme={dark ? 'dark' : 'light'}
