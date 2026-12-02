@@ -1,7 +1,8 @@
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useContext, useState, useEffect, useRef, useCallback } from 'react';
+import { NavLink, useNavigate, useLocation, matchPath } from 'react-router-dom';
+import { useContext, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { AuthContext } from '@/context/AuthContext';
 import { useTheme, type ThemeMode } from '@/context/ThemeContext';
+import LiquidLens, { lensQuality, rubber, type LensHandle } from '@/components/glass/LiquidLens';
 import { useLang } from '@/context/LanguageContext';
 import { useSound } from '@/context/SoundContext';
 import { gisHref, openGisStudio } from '@/components/DesktopSidebar';
@@ -256,6 +257,117 @@ const MobileBottomNav: React.FC = () => {
       return () => { document.body.style.overflow = ''; };
     }
   }, [showSheet]);
+
+  /* ── Liquid lens ─────────────────────────────────────────────
+     One lens slides under the selected tab on a spring. Pressing the bar
+     lifts it into glass; dragging scrubs it between tabs (rubber band at the
+     ends); letting go snaps to the nearest tab and navigates. */
+  const navRef = useRef<HTMLElement>(null);
+  const lensRef = useRef<LensHandle>(null);
+  const location = useLocation();
+  const tabCount = navItems.length + 1; // + More
+  const activeIdx = showSheet
+    ? navItems.length
+    : navItems.findIndex((i) => !!matchPath({ path: i.to, end: i.end }, location.pathname));
+  const [scrubIdx, setScrubIdx] = useState<number | null>(null);
+  const scrubIdxRef = useRef<number | null>(null);
+  const scrub = useRef<{ x0: number; lens0: number; moved: boolean; id: number; idx: number } | null>(null);
+  const suppressClick = useRef(false);
+  const dropTimer = useRef<number | undefined>(undefined);
+  const quality = useRef(lensQuality()).current;
+
+  const rectFor = useCallback((idx: number) => {
+    const el = navRef.current?.querySelector<HTMLElement>(`[data-tab="${idx}"]`);
+    if (!el) return null;
+    return { x: el.offsetLeft + 4, y: el.offsetTop + 3, w: el.offsetWidth - 8, h: el.offsetHeight - 6 };
+  }, []);
+  const toneFor = (idx: number) =>
+    idx >= 0 && idx < navItems.length ? `var(--tone-${navItems[idx].tone})` : 'var(--tone-system)';
+  const dropLift = (delay: number) => {
+    window.clearTimeout(dropTimer.current);
+    dropTimer.current = window.setTimeout(() => lensRef.current?.lift.set(0), delay);
+  };
+  const selectIdx = (idx: number) => {
+    haptic(8);
+    if (idx === navItems.length) { setShowSheet(true); }
+    else { setShowSheet(false); navigate(navItems[idx].to); }
+    const r = rectFor(idx);
+    if (r) { lensRef.current?.setTone(toneFor(idx)); lensRef.current?.setTarget(r); }
+  };
+  const tabAt = (clientX: number) => {
+    const nav = navRef.current; if (!nav) return 0;
+    const b = nav.getBoundingClientRect();
+    return Math.max(0, Math.min(tabCount - 1, Math.floor(((clientX - b.left) / b.width) * tabCount)));
+  };
+
+  useLayoutEffect(() => {
+    if (scrub.current) return;
+    if (activeIdx < 0) { lensRef.current?.hide(); return; }
+    const r = rectFor(activeIdx);
+    if (r) { lensRef.current?.setTone(toneFor(activeIdx)); lensRef.current?.setTarget(r); }
+  }, [activeIdx, rectFor]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (scrub.current || activeIdx < 0) return;
+      const r = rectFor(activeIdx);
+      if (r) lensRef.current?.setTarget(r, { instant: true });
+    });
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [activeIdx, rectFor]);
+
+  const onNavPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    window.clearTimeout(dropTimer.current);
+    const idx = activeIdx >= 0 ? activeIdx : tabAt(e.clientX);
+    const r = rectFor(idx);
+    if (!r) return;
+    if (activeIdx < 0) { lensRef.current?.setTone(toneFor(idx)); lensRef.current?.setTarget(r); }
+    scrub.current = { x0: e.clientX, lens0: r.x, moved: false, id: e.pointerId, idx };
+    scrubIdxRef.current = null;
+    lensRef.current?.lift.set(1);
+  };
+  const onNavPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const s = scrub.current;
+    if (!s) return;
+    const dx = e.clientX - s.x0;
+    if (!s.moved && Math.abs(dx) > 7) {
+      s.moved = true;
+      try { navRef.current?.setPointerCapture(s.id); } catch { /* touch already captured */ }
+      haptic(4);
+    }
+    if (!s.moved) return;
+    const first = rectFor(0), last = rectFor(tabCount - 1), cur = rectFor(s.idx);
+    if (!first || !last || !cur) return;
+    const x = rubber(s.lens0 + dx, first.x, last.x);
+    lensRef.current?.setTarget({ ...cur, x });
+    const pitch = tabCount > 1 ? (last.x - first.x) / (tabCount - 1) : 1;
+    const idx = Math.max(0, Math.min(tabCount - 1, Math.round((x - first.x) / pitch)));
+    if (idx !== scrubIdxRef.current) {
+      scrubIdxRef.current = idx;
+      setScrubIdx(idx);
+      lensRef.current?.setTone(toneFor(idx));
+      haptic(3);
+    }
+  };
+  const onNavPointerEnd = () => {
+    const s = scrub.current;
+    scrub.current = null;
+    if (!s) return;
+    if (s.moved) {
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 80);
+      const idx = scrubIdxRef.current ?? s.idx;
+      scrubIdxRef.current = null;
+      setScrubIdx(null);
+      selectIdx(idx);
+      dropLift(140);
+    } else {
+      dropLift(170); // keep it lifted while a tap's route change moves it
+    }
+  };
 
   const inactiveColor = 'hsl(var(--muted-foreground))';
   /* Settings/More belongs to the System group, so it wears violet here too. */
@@ -627,8 +739,14 @@ const MobileBottomNav: React.FC = () => {
 
       {/* ── Bottom navigation bar — Apple glass material ──────── */}
       <nav
+        ref={navRef}
+        onPointerDown={onNavPointerDown}
+        onPointerMove={onNavPointerMove}
+        onPointerUp={onNavPointerEnd}
+        onPointerCancel={onNavPointerEnd}
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 flex items-stretch"
         style={{
+          touchAction: 'pan-y',
           background: 'var(--nav-glass-bg)',
           backdropFilter: 'var(--nav-glass-blur)',
           WebkitBackdropFilter: 'var(--nav-glass-blur)',
@@ -638,12 +756,13 @@ const MobileBottomNav: React.FC = () => {
         }}
         aria-label="Mobile navigation"
       >
-        {navItems.map((item) => (
+        {navItems.map((item, idx) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
-            onClick={() => haptic(8)}
+            data-tab={idx}
+            onClick={(e) => { if (suppressClick.current) { e.preventDefault(); return; } haptic(8); }}
             /* A phone has no hover, so pointer intent comes from touch-down
                and from the focus a keyboard/switch user gets. Both fire before
                the tap completes, which is the same lead time the desktop
@@ -653,7 +772,7 @@ const MobileBottomNav: React.FC = () => {
             onFocus={() => { void prefetchFor(item.to); }}
             className="mobile-tab flex-1 flex flex-col items-center justify-center py-1.5 relative"
             style={({ isActive }) => ({
-              color: isActive ? `hsl(var(--tone-${item.tone}))` : inactiveColor,
+              color: (scrubIdx !== null ? scrubIdx === idx : isActive) ? `hsl(var(--tone-${item.tone}))` : inactiveColor,
               transition: 'transform 80ms ease-out, color 150ms ease',
             })}
           >
@@ -662,33 +781,18 @@ const MobileBottomNav: React.FC = () => {
                 <span
                   className="mobile-tab__pill flex-shrink-0"
                   style={{
-                    transform: isActive ? 'scale(1.1)' : 'scale(1)',
+                    transform: (scrubIdx !== null ? scrubIdx === idx : isActive) ? 'scale(1.1)' : 'scale(1)',
                     transition:
                       'transform 250ms cubic-bezier(0.32, 0.72, 0, 1), background-color 180ms ease',
                     /* Padding is constant so toggling the pill cannot reflow the bar. */
                     padding: '3px 11px',
                     borderRadius: 13,
-                    background: isActive ? `hsl(var(--tone-${item.tone}) / 0.18)` : 'transparent',
+                    background: 'transparent',
                   }}
                 >
                   {item.icon}
                 </span>
                 <span style={{ fontSize: '9px', fontWeight: 600, marginTop: 2, letterSpacing: '0.02em' }}>{t(item.label)}</span>
-                {/* Active indicator pill */}
-                <span
-                  style={{
-                    position: 'absolute',
-                    bottom: 'env(safe-area-inset-bottom, 0px)',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: isActive ? '16px' : '0px',
-                    height: '2.5px',
-                    borderRadius: '2px',
-                    background: `hsl(var(--tone-${item.tone}))`,
-                    transition: 'width 280ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease',
-                    opacity: isActive ? 1 : 0,
-                  }}
-                />
               </>
             )}
           </NavLink>
@@ -696,10 +800,11 @@ const MobileBottomNav: React.FC = () => {
 
         {/* Settings / More button */}
         <button
-          onClick={() => { haptic(8); setShowSheet(!showSheet); }}
+          data-tab={navItems.length}
+          onClick={() => { if (suppressClick.current) return; haptic(8); setShowSheet(!showSheet); }}
           className="flex-1 flex flex-col items-center justify-center py-1.5"
           style={{
-            color: showSheet ? settingsActive : inactiveColor,
+            color: (scrubIdx !== null ? scrubIdx === navItems.length : showSheet) ? settingsActive : inactiveColor,
             transition: 'transform 80ms ease-out, color 150ms ease',
           }}
           aria-label="Settings"
@@ -712,6 +817,7 @@ const MobileBottomNav: React.FC = () => {
           </span>
           <span style={{ fontSize: '9px', fontWeight: 600, marginTop: 2, letterSpacing: '0.02em' }}>{t('nav.more')}</span>
         </button>
+        <LiquidLens ref={lensRef} axis="x" shape="pill" liftScale={0.24} quality={quality} reduced={reducedMotion} />
       </nav>
     </>
   );

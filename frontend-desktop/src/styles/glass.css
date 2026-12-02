@@ -492,3 +492,54 @@ html.glass-on .lg-host-auto > liquid-glass::part(tint),
 html.glass-on .lg-pill > liquid-glass::part(tint) {
   opacity: var(--lg-amount);
 }
+/* =============================================================
+   LiquidLens (tab bar / sidebar selection surface)
+   Flat tinted pill at rest; lifts into refracting glass on press.
+   See components/glass/LiquidLens.tsx.
+   ============================================================= */
+.lq {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  --lq-tone: var(--primary);
+}
+.lq__idle,
+.lq__glass,
+.lq__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.lq__idle {
+  background: hsl(var(--lq-tone) / 0.16);
+}
+.lq__glass {
+  background: linear-gradient(hsl(0 0% 100% / 0.28), hsl(0 0% 100% / 0.10));
+}
+.dark .lq__glass {
+  background: linear-gradient(hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0.04));
+}
+.lq__rim {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.85),
+    inset 3px 4px 8px rgba(255, 255, 255, 0.55),
+    inset 4px 0 10px rgba(255, 90, 140, 0.20),
+    inset -4px 0 10px rgba(60, 190, 255, 0.26),
+    inset -3px -4px 8px rgba(130, 150, 255, 0.18),
+    0 10px 28px rgba(0, 0, 0, 0.16);
+}
+.dark .lq__rim {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.35),
+    inset 3px 4px 8px rgba(255, 255, 255, 0.18),
+    inset 4px 0 10px rgba(255, 90, 140, 0.16),
+    inset -4px 0 10px rgba(60, 190, 255, 0.2),
+    0 10px 28px rgba(0, 0, 0, 0.5);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lq__glass { background: hsl(var(--card) / 0.96); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}

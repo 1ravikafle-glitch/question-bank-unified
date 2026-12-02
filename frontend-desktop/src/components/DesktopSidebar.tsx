@@ -1,5 +1,5 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { memo, useContext, useEffect, useState, Fragment } from 'react';
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, Fragment } from 'react';
 import { AuthContext } from '@/context/AuthContext';
 import { prefetchFor } from '@/utils/routePrewarm';
 import { fetchBookmarkIds, fetchNotes } from '@/services/api';
@@ -10,6 +10,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { isAdmin } from '@/config/admin';
 import { ForestryLogo } from '@/components/ForestryLogo';
 import LiquidGlass from '@/components/glass/LiquidGlass';
+import LiquidLens, { lensQuality, type LensHandle } from '@/components/glass/LiquidLens';
 import { GLASS } from '@/config/glass';
 import { motion } from 'framer-motion';
 
@@ -313,19 +314,6 @@ const NavRow = memo<NavRowProps>(({ item, onNavigate }) => {
     >
       {({ isActive }) => (
         <>
-          {isActive && (
-            <motion.span
-              layoutId="qsp-nav-active"
-              transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: 10,
-                background: 'hsl(var(--tone) / 0.13)',
-              }}
-              aria-hidden="true"
-            />
-          )}
           <span className="flex-shrink-0" style={{ position: 'relative', transform: 'scale(1.1)' }}>
             {item.icon}
           </span>
@@ -355,6 +343,44 @@ const NavRow = memo<NavRowProps>(({ item, onNavigate }) => {
 });
 
 const DesktopSidebar: React.FC = () => {
+  /* One lens spans every group: it springs to whichever row is active, lifts
+     into glass while you press a row, and stretches down/up as it travels. */
+  const navRef = useRef<HTMLElement>(null);
+  const lensRef = useRef<LensHandle>(null);
+  const dropTimer = useRef<number | undefined>(undefined);
+  const lensQ = useRef(lensQuality()).current;
+  const reducedLens = prefersReducedMotion();
+  const { pathname } = useLocation();
+  const measure = useCallback((instant = false) => {
+    const nav = navRef.current;
+    const row = nav?.querySelector<HTMLElement>('.nav-row.is-active');
+    if (!nav || !row) { lensRef.current?.hide(); return; }
+    const tone = getComputedStyle(row).getPropertyValue('--tone').trim();
+    if (tone) lensRef.current?.setTone(tone);
+    lensRef.current?.setTarget(
+      { x: row.offsetLeft, y: row.offsetTop, w: row.offsetWidth, h: row.offsetHeight },
+      { instant },
+    );
+  }, []);
+  /* Runs after every render: a badge count or locale change can move rows. */
+  useLayoutEffect(() => { measure(); });
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measure(true));
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [measure]);
+  const liftDown = (e: React.PointerEvent) => {
+    if (!(e.target as HTMLElement).closest('.nav-row')) return;
+    window.clearTimeout(dropTimer.current);
+    lensRef.current?.lift.set(1);
+  };
+  const liftUp = () => {
+    window.clearTimeout(dropTimer.current);
+    dropTimer.current = window.setTimeout(() => lensRef.current?.lift.set(0), 200);
+  };
+  void pathname; // re-render on navigation so the active row is re-measured
   const { userId } = useContext(AuthContext);
   const { t } = useLang();
   const { sfxClick } = useSfx();
@@ -424,7 +450,15 @@ const DesktopSidebar: React.FC = () => {
 
       {/* Navigation — groups share the full rail height so nothing is left
           dangling at the bottom on tall windows. */}
-      <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-3 pt-1 flex flex-col" style={{ overscrollBehavior: 'contain' }}>
+      <nav
+        ref={navRef}
+        onPointerDown={liftDown}
+        onPointerUp={liftUp}
+        onPointerCancel={liftUp}
+        onPointerLeave={liftUp}
+        className="flex-1 min-h-0 overflow-y-auto px-3 pb-3 pt-1 flex flex-col"
+        style={{ overscrollBehavior: 'contain', position: 'relative' }}
+      >
         {navSections.map((section, si) => {
           const items = section.items.filter((i) => !i.adminOnly || isAdmin(userId));
           if (items.length === 0) return null;
@@ -478,6 +512,7 @@ const DesktopSidebar: React.FC = () => {
             </div>
           );
         })}
+        <LiquidLens ref={lensRef} axis="y" shape="rect" radius={10} liftScale={0.05} quality={lensQ} reduced={reducedLens} />
       </nav>
       </LiquidGlass>
     </aside>
