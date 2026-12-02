@@ -37,7 +37,7 @@ interface QBSnapshot {
   selections: Record<number, string>;
   locked: Record<number, boolean>;
 }
-const FETCH_LIMIT = 1000;
+const FETCH_LIMIT = 100000;
 type ViewMode = 'solved' | 'raw';
 
 const prefersReducedMotion = () =>

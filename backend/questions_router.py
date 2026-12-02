@@ -270,7 +270,7 @@ def get_category_meta(db: Session = Depends(database.get_db)):
 @router.get("/", response_model=List[schemas.Question])
 def get_questions(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=10000),
+    limit: int = Query(100, ge=1, le=100000),
     category: Optional[str] = None,
     difficulty: Optional[str] = None,
     db: Session = Depends(database.get_db),

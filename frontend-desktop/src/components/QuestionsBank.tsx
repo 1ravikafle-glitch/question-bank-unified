@@ -37,7 +37,10 @@ interface QBSnapshot {
   selections: Record<number, string>;
   locked: Record<number, boolean>;
 }
-const FETCH_LIMIT = 1000;
+/* Every question in the bank must be reachable from Browse Questions. The
+   on-device pack holds the whole bank, so the slice is effectively unlimited;
+   the API fallback asks for the same ceiling in one call. */
+const FETCH_LIMIT = 100000;
 type ViewMode = 'solved' | 'raw';
 
 const prefersReducedMotion = () =>

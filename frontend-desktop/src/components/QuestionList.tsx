@@ -8,6 +8,7 @@ import { useSfx } from '@/hooks/useSfx';
 import { sortCategories } from '@/utils/categorySort';
 import { fetchCategoryEmoji } from '@/utils/categoryEmoji';
 import { scoreColor, scoreLabel } from '@/utils/scoreColor';
+import { categoryTone } from '@/utils/categoryTone';
 import PracticeSetupBody from '@/components/PracticeSetupBody';
 import { useLang } from '@/context/LanguageContext';
 import { motion } from 'framer-motion';
@@ -673,7 +674,7 @@ const Dashboard: React.FC = () => {
                 margin: '-4px',
               }}
             >
-               {(showAllCategories ? allCatData : allCatData.slice(0, 4)).map((cat) => (
+               {(showAllCategories ? allCatData : allCatData.slice(0, 4)).map((cat, ci) => (
                 <motion.button
                   key={cat.category}
                   className="subject-card"
@@ -688,7 +689,8 @@ const Dashboard: React.FC = () => {
                     minWidth: 0,
                     overflow: 'hidden',
                     position: 'relative',
-                  }}
+                    '--tone': categoryTone(cat.category, ci),
+                  } as React.CSSProperties}
                   aria-label={`Practice ${cat.category}, ${cat.total} questions, ${cat.accuracy}% accuracy`}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -702,7 +704,8 @@ const Dashboard: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: '1.125rem',
-                        background: 'hsl(var(--primary) / 0.1)',
+                        background: 'hsl(var(--tone) / 0.12)',
+                        color: 'hsl(var(--tone))',
                         flexShrink: 0,
                       }}
                     >
