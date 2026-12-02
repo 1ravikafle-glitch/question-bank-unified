@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { sortCategories } from '@/utils/categorySort';
 import { useQuizPrefs } from '@/quizPrefs';
 import { useLang } from '@/context/LanguageContext';
+import { categoryTone } from '@/utils/categoryTone';
 
 /**
  * Shared practice-setup card body (dashboard + quiz setup screen).
@@ -262,9 +263,13 @@ const PracticeSetupBody: React.FC<PracticeSetupBodyProps> = ({
               onWheel={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
             >
-              {['All Categories', ...sorted].map((cat) => {
+              {['All Categories', ...sorted].map((cat, ci) => {
                 const selected = cat === active;
                 const count = countFor?.(cat);
+                // Each category carries its own hue (same palette as the home
+                // category cards) so the list reads as distinct rows, not one
+                // repeated chip. "All Categories" is the aggregate: brand green.
+                const tone = cat === 'All Categories' ? '142 71% 40%' : categoryTone(cat, ci - 1);
                 return (
                   <button
                     key={cat}
@@ -282,8 +287,8 @@ const PracticeSetupBody: React.FC<PracticeSetupBodyProps> = ({
                       alignItems: 'center',
                       padding: '0.5rem 0.75rem',
                       fontSize: '0.8125rem',
-                      background: selected ? 'hsl(var(--primary) / 0.1)' : 'transparent',
-                      color: selected ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                      background: selected ? `hsl(${tone} / 0.1)` : 'transparent',
+                      color: selected ? `hsl(${tone})` : 'hsl(var(--muted-foreground))',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
@@ -301,7 +306,8 @@ const PracticeSetupBody: React.FC<PracticeSetupBodyProps> = ({
                         fontSize: '0.95rem',
                         flexShrink: 0,
                         marginRight: '0.625rem',
-                        background: selected ? 'hsl(var(--primary) / 0.14)' : 'hsl(var(--muted))',
+                        background: selected ? `hsl(${tone} / 0.16)` : `hsl(${tone} / 0.12)`,
+                        color: `hsl(${tone})`,
                       }}
                     >
                       {iconFor(cat)}
@@ -315,7 +321,7 @@ const PracticeSetupBody: React.FC<PracticeSetupBodyProps> = ({
                       </span>
                     )}
                     {selected && (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'hsl(var(--primary))', flexShrink: 0, marginLeft: '0.5rem' }} aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: `hsl(${tone})`, flexShrink: 0, marginLeft: '0.5rem' }} aria-hidden="true">
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                     )}
