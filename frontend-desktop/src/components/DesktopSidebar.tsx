@@ -6,8 +6,11 @@ import { fetchBookmarkIds, fetchNotes } from '@/services/api';
 import { onSection } from '@/utils/sectionSync';
 import { useSfx } from '@/hooks/useSfx';
 import { useLang } from '@/context/LanguageContext';
+import { useTheme } from '@/context/ThemeContext';
 import { isAdmin } from '@/config/admin';
 import { ForestryLogo } from '@/components/ForestryLogo';
+import LiquidGlass from '@/components/glass/LiquidGlass';
+import { GLASS } from '@/config/glass';
 import { motion } from 'framer-motion';
 
 const HomeIcon = () => (
@@ -355,6 +358,8 @@ const DesktopSidebar: React.FC = () => {
   const { userId } = useContext(AuthContext);
   const { t } = useLang();
   const { sfxClick } = useSfx();
+  const { resolved } = useTheme();
+  const dark = resolved === 'dark';
   const location = useLocation();
   const [bmCount, setBmCount] = useState(0);
   const [notesCount, setNotesCount] = useState(0);
@@ -389,21 +394,16 @@ const DesktopSidebar: React.FC = () => {
         borderRight: '1px solid hsl(var(--border))',
       }}
     >
-      {/* Translucent material background */}
-      <div
-        className="absolute inset-0 -z-10 sidebar-material"
-        style={{
-          background: 'hsl(var(--background) / 0.82)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-        }}
+      {/* Liquid Glass material background (fills the rail behind brand + nav) */}
+      <LiquidGlass
+        className="lg-fill sidebar-material"
+        variant={GLASS.variant}
+        scheme={dark ? 'dark' : 'light'}
+        fallbackClassName="sidebar-material-fallback"
       />
 
-      {/* Dark mode override + hairline between groups */}
+      {/* Hairline between groups */}
       <style>{`
-        .dark .sidebar-material {
-          background: hsl(var(--card) / 0.85) !important;
-        }
         .desktop-sidebar .nav-group + .nav-group {
           border-top: 1px solid hsl(var(--border) / 0.55);
         }

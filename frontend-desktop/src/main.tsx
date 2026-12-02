@@ -4,6 +4,12 @@ import './styles/variables.css'
 import './styles/globals.css'
 import './styles/components.css'
 import './styles/utilities.css'
+import './styles/glass.css'
+import { glassEnabled } from '@/config/glass'
+
+// Liquid Glass design layer: the root class gates the CSS glass material for
+// cards + controls. The <liquid-glass> chrome element self-registers on import.
+if (glassEnabled()) document.documentElement.classList.add('glass-on')
 
 const container = document.getElementById('root') as HTMLElement
 ReactDOM.createRoot(container).render(

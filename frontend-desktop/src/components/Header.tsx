@@ -9,6 +9,8 @@ import { isAdmin } from '@/config/admin';
 import { ForestryLogo } from '@/components/ForestryLogo';
 import ThemeSegmented from '@/components/ThemeSegmented';
 import DateTimeWidget from '@/components/DateTimeWidget';
+import LiquidGlass from '@/components/glass/LiquidGlass';
+import { GLASS } from '@/config/glass';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const routeTitles: Record<string, ReactNode> = {
@@ -238,10 +240,7 @@ const Header: React.FC = () => {
               borderRadius: 'var(--apple-radius-xl)',
               padding: '8px',
               zIndex: 99999,
-              background: darkMenu ? 'rgba(15,26,20,0.94)' : 'rgba(255,255,255,0.92)',
               border: darkMenu ? '1px solid rgba(255,255,255,0.10)' : '1px solid hsl(var(--border))',
-              backdropFilter: 'blur(30px) saturate(130%)',
-              WebkitBackdropFilter: 'blur(30px) saturate(130%)',
               boxShadow: darkMenu
                 ? 'inset 0 1px 0 rgba(255,255,255,0.06), 0 24px 70px rgba(0,0,0,0.5), 0 4px 18px rgba(0,0,0,0.4)'
                 : '0 24px 70px rgba(0,0,0,0.16), 0 4px 18px rgba(0,0,0,0.10)',
@@ -252,6 +251,14 @@ const Header: React.FC = () => {
             role="menu"
             aria-label="Account menu"
           >
+            {/* Liquid Glass fill (behind the menu content) */}
+            <LiquidGlass
+              className="lg-fill"
+              shape="rect"
+              radius={GLASS.radiusPx}
+              scheme={darkMenu ? 'dark' : 'light'}
+              fallbackClassName="lg-popover-fallback"
+            />
             {/* Profile header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px 10px' }}>
               <span
@@ -431,13 +438,17 @@ const Header: React.FC = () => {
           right: 0,
           height: 'var(--header-h)',
           padding: '0 5%',
-          background: 'hsl(var(--background) / 0.82)',
-          backdropFilter: 'blur(20px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           borderColor: 'hsl(var(--border))',
         }}
         aria-label="Header"
       >
+        {/* Liquid Glass fill (behind the header content) */}
+        <LiquidGlass
+          className="lg-fill"
+          variant={GLASS.variant}
+          scheme={darkMenu ? 'dark' : 'light'}
+          fallbackClassName="lg-header-fallback"
+        />
         <AnimatePresence mode="wait">
           <motion.h1
             key={location.pathname}
