@@ -29,23 +29,32 @@
 
 /* ---- 1. <liquid-glass> element sizing -------------------------- */
 /* The element is inline-block and sizes to content by default; full-bleed
-   chrome needs it to fill its positioned parent instead. */
+   chrome needs it to fill its positioned parent instead. The library injects
+   its own host position/display at runtime, so the fill must win with
+   !important or the full-height element lands in flow and hides the nav. */
 liquid-glass {
   display: block;
   width: 100%;
   height: 100%;
 }
 liquid-glass.lg-fill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
 }
 liquid-glass::part(content) {
   width: 100%;
   height: 100%;
+}
+
+/* Keep chrome content above the glass fill regardless of the host z-index. */
+.desktop-sidebar > *:not(.lg-fill),
+header[aria-label='Header'] > *:not(.lg-fill) {
+  position: relative;
+  z-index: 1;
 }
 
 /* ---- 2. CSS glass material for cards + controls ---------------- */
