@@ -31,6 +31,15 @@
   --lg-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Glass strength: 0.2..1, driven from Settings › Liquid Glass. */
   --lg-amount: 1;
+  /* Panel / edge colours. Light uses a cool neutral so a panel actually
+     reads as a panel against the near-white page instead of vanishing. */
+  --lg-panel-bg: 220 22% 93%;
+  --lg-panel-edge: 220 16% 80%;
+  --lg-edge-a: 0.9;
+  --lg-soft-bg: 220 22% 94%;
+  --lg-soft-edge-a: 0.55;
+  --lg-strong-bg: 0 0% 100%;
+  --lg-strong-edge-a: 0.75;
 }
 .dark {
   /* Dark material must read as a *raised* surface: a touch lighter than the
@@ -40,6 +49,13 @@
   --lg-rim: inset 0 0 0 1px hsl(0 0% 100% / 0.12),
             inset 0 1px 0 hsl(0 0% 100% / 0.10);
   --lg-lift: 0 12px 40px hsl(0 0% 0% / 0.55), 0 2px 10px hsl(0 0% 0% / 0.4);
+  --lg-panel-bg: 150 16% 16%;
+  --lg-panel-edge: 0 0% 100%;
+  --lg-edge-a: 0.12;
+  --lg-soft-bg: 150 16% 17%;
+  --lg-soft-edge-a: 0.08;
+  --lg-strong-bg: 150 18% 19%;
+  --lg-strong-edge-a: 0.10;
 }
 
 /* =============================================================
@@ -147,6 +163,51 @@
 }
 
 /* =============================================================
+   2b. One geometry scale — every glass surface takes the same shape
+   Panels (cards, hero, sheets)  -> 20px
+   Nested items (tiles, rows, fields, buttons) -> 14px
+   Inherent pills (id capsule, qpills) -> full
+   ============================================================= */
+:root {
+  --lg-r-panel: 20px;
+  --lg-r-item: 14px;
+}
+html.glass-on .glass-card,
+html.glass-on .hero-card,
+html.glass-on .quiz-qbox,
+html.glass-on .dropdown-menu,
+html.glass-on .alert-dialog-content,
+html.glass-on .popover,
+html.glass-on .category-dropdown-btn,
+html.glass-on .toast,
+html.glass-on .specimen-card {
+  border-radius: var(--lg-r-panel);
+}
+html.glass-on .stat-tile,
+html.glass-on .subject-card,
+html.glass-on .activity-item,
+html.glass-on .input,
+html.glass-on .textarea,
+html.glass-on .select,
+html.glass-on .btn,
+html.glass-on .chip,
+html.glass-on .option-row {
+  border-radius: var(--lg-r-item);
+}
+html.glass-on .qpill,
+html.glass-on .badge {
+  border-radius: var(--apple-radius-full, 999px);
+}
+/* A promoted layer becomes its own backdrop root and the blur silently
+   samples nothing, so the panels must not be promoted. */
+html.glass-on .activity-item,
+html.glass-on .card,
+html.glass-on .glass-card,
+html.glass-on .stat-tile {
+  will-change: auto;
+}
+
+/* =============================================================
    3. Card material — one class for every panel surface
    ============================================================= */
 html.glass-on .glass-card,
@@ -156,11 +217,11 @@ html.glass-on .subject-card,
 html.glass-on .specimen-card,
 html.glass-on .activity-item,
 html.glass-on .quiz-qbox {
-  background-color: hsl(0 0% 94.5% / var(--lg-a-card));
-  background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.12), hsl(0 0% 100% / 0));
+  background-color: hsl(var(--lg-panel-bg) / var(--lg-a-card));
+  background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0));
   backdrop-filter: blur(var(--lg-b-card)) saturate(180%);
   -webkit-backdrop-filter: blur(var(--lg-b-card)) saturate(180%);
-  border: 1px solid hsl(var(--border) / 0.7);
+  border: 1px solid hsl(var(--lg-panel-edge) / var(--lg-edge-a));
   box-shadow: var(--lg-rim), var(--lg-lift);
   transition: background-color var(--lg-dur) var(--lg-ease),
     box-shadow var(--lg-dur) var(--lg-ease),
@@ -174,7 +235,7 @@ html.dark.glass-on .subject-card,
 html.dark.glass-on .specimen-card,
 html.dark.glass-on .activity-item,
 html.dark.glass-on .quiz-qbox {
-  background-color: hsl(150 16% 16% / var(--lg-a-card));
+  background-color: hsl(var(--lg-panel-bg) / var(--lg-a-card));
   background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.06), hsl(0 0% 100% / 0));
 }
 
@@ -212,26 +273,15 @@ html.glass-on .select,
 html.glass-on .btn-outline,
 html.glass-on .btn-ghost,
 html.glass-on .btn-icon {
-  background-color: hsl(0 0% 94.5% / var(--lg-a-soft));
+  background-color: hsl(var(--lg-soft-bg) / var(--lg-a-soft));
   backdrop-filter: blur(var(--lg-b-soft)) saturate(160%);
   -webkit-backdrop-filter: blur(var(--lg-b-soft)) saturate(160%);
+  border: 1px solid hsl(var(--lg-panel-edge) / var(--lg-soft-edge-a));
   box-shadow: var(--lg-rim);
   transition: background-color var(--lg-dur) var(--lg-ease),
     box-shadow var(--lg-dur) var(--lg-ease),
     backdrop-filter var(--lg-dur) var(--lg-ease),
     transform var(--lg-dur) var(--lg-ease);
-}
-html.dark.glass-on .qpill,
-html.dark.glass-on .chip,
-html.dark.glass-on .badge,
-html.dark.glass-on .option-row,
-html.dark.glass-on .input,
-html.dark.glass-on .textarea,
-html.dark.glass-on .select,
-html.dark.glass-on .btn-outline,
-html.dark.glass-on .btn-ghost,
-html.dark.glass-on .btn-icon {
-  background-color: hsl(150 16% 16% / var(--lg-a-soft));
 }
 html.glass-on .input:focus,
 html.glass-on .textarea:focus,
@@ -256,42 +306,34 @@ html.glass-on .toast,
 html.glass-on .alert-dialog-content,
 html.glass-on .popover,
 html.glass-on .category-dropdown-btn {
-  background-color: hsl(0 0% 100% / var(--lg-a-strong));
+  background-color: hsl(var(--lg-strong-bg) / var(--lg-a-strong));
   backdrop-filter: var(--lg-blur);
   -webkit-backdrop-filter: var(--lg-blur);
-  border: 1px solid hsl(var(--border) / 0.7);
+  border: 1px solid hsl(var(--lg-panel-edge) / var(--lg-strong-edge-a));
   box-shadow: var(--lg-rim), var(--lg-lift);
-}
-html.dark.glass-on .dropdown-menu,
-html.dark.glass-on .tooltip,
-html.dark.glass-on .toast,
-html.dark.glass-on .alert-dialog-content,
-html.dark.glass-on .popover,
-html.dark.glass-on .category-dropdown-btn {
-  background-color: hsl(150 18% 19% / var(--lg-a-strong));
 }
 
 /* =============================================================
    6. Welcome hero — glass with its brand tints (calm in dark)
    ============================================================= */
 html.glass-on .hero-card {
-  background-color: hsl(0 0% 94.5% / var(--lg-a-card));
+  background-color: hsl(var(--lg-panel-bg) / var(--lg-a-card));
   background-image:
     radial-gradient(120% 140% at 100% 0%, hsl(var(--primary) / 0.10), transparent 55%),
     radial-gradient(90% 120% at 0% 100%, hsl(var(--tone-study) / 0.08), transparent 60%),
-    linear-gradient(170deg, hsl(0 0% 100% / 0.12), hsl(0 0% 100% / 0));
+    linear-gradient(170deg, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0));
   backdrop-filter: blur(var(--lg-b-card)) saturate(170%);
   -webkit-backdrop-filter: blur(var(--lg-b-card)) saturate(170%);
-  border-color: hsl(var(--primary) / 0.18);
+  border-color: hsl(var(--lg-panel-edge) / var(--lg-edge-a));
   box-shadow: var(--lg-rim), var(--lg-lift);
 }
 html.dark.glass-on .hero-card {
-  background-color: hsl(150 16% 16% / var(--lg-a-card));
+  background-color: hsl(var(--lg-panel-bg) / var(--lg-a-card));
   background-image:
     radial-gradient(120% 140% at 100% 0%, hsl(142 50% 45% / 0.13), transparent 55%),
     radial-gradient(90% 120% at 0% 100%, hsl(var(--tone-study) / 0.10), transparent 60%),
     linear-gradient(170deg, hsl(0 0% 100% / 0.06), hsl(0 0% 100% / 0));
-  border-color: hsl(142 50% 45% / 0.22);
+  border-color: hsl(var(--lg-panel-edge) / var(--lg-edge-a));
 }
 /* The two decorative blobs stay decorative, not dominant. */
 html.dark.glass-on .hero-card > div[aria-hidden='true'] { opacity: 0.4; }

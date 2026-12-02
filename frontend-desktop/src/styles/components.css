@@ -1080,7 +1080,15 @@
    gets more tint than an ordinary card: two overlapping washes (a corner
    glow and a broad base) over the shared surface tint. Reads as a distinct
    panel rather than as the first card on the page. */
+/* Shared panel surface. Without the glass CSS (html.glass-on) this is the
+   plain opaque card; with it, glass.css supplies the material + radius. */
+.glass-card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--apple-radius-lg);
+}
 .hero-card {
+  border-radius: var(--apple-radius-xl);
   background:
     radial-gradient(120% 140% at 100% 0%, hsl(var(--primary) / 0.14), transparent 55%),
     radial-gradient(90% 120% at 0% 100%, hsl(var(--tone-study) / 0.1), transparent 60%),
@@ -2480,6 +2488,7 @@
 .specimen-card,
 .stat-tile,
 .activity-item {
+  border-radius: var(--apple-radius-md);
   transition: transform var(--dur-standard) var(--ease-standard),
     box-shadow var(--dur-standard) var(--ease-standard),
     border-color var(--dur-standard) var(--ease-standard),

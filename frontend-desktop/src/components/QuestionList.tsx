@@ -318,7 +318,6 @@ const Dashboard: React.FC = () => {
         transition={{ duration: 0.2 }}
         className="hero-card glass-card"
         style={{
-          borderRadius: 'var(--apple-radius-xl)',
           padding: '1.5rem 2rem',
           position: 'relative',
           overflow: 'hidden',
@@ -428,7 +427,6 @@ const Dashboard: React.FC = () => {
             variants={itemVariants}
             className={beastMode ? 'beast-arena glass-card' : 'glass-card'}
             style={{
-              borderRadius: 'var(--apple-radius-lg)',
               padding: '1.25rem',
             }}
             aria-label="Practice session setup"
@@ -461,7 +459,6 @@ const Dashboard: React.FC = () => {
             initial="hidden"
             animate="visible"
             style={{
-              borderRadius: 'var(--apple-radius-lg)',
               padding: '1.25rem',
             }}
           >
@@ -872,7 +869,6 @@ const Dashboard: React.FC = () => {
                       alignItems: 'center',
                       gap: '0.75rem',
                       padding: '0.75rem 1rem',
-                      borderRadius: 'var(--apple-radius-md)',
                       transition: 'background 100ms var(--apple-transition)',
                       cursor: 'pointer',
                     }}
