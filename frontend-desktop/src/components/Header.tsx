@@ -484,6 +484,7 @@ const Header: React.FC = () => {
             {/* Liquid Glass capsule: the avatar + id sit on the material */}
             <LiquidGlass
               host="inline"
+              interactive
               className="lg-pill"
               shape="capsule"
               scheme={darkMenu ? 'dark' : 'light'}

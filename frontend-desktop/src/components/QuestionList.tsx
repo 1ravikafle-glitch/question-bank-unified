@@ -316,7 +316,7 @@ const Dashboard: React.FC = () => {
       <motion.section
         whileHover={{ scale: 1.005 }}
         transition={{ duration: 0.2 }}
-        className="hero-card"
+        className="hero-card glass-card"
         style={{
           borderRadius: 'var(--apple-radius-xl)',
           padding: '1.5rem 2rem',
@@ -426,10 +426,8 @@ const Dashboard: React.FC = () => {
           {/* ── Practice Card ─────────────────────────────────── */}
           <motion.section
             variants={itemVariants}
-            className={beastMode ? 'beast-arena' : undefined}
+            className={beastMode ? 'beast-arena glass-card' : 'glass-card'}
             style={{
-              background: 'hsl(var(--card))',
-              border: '1px solid hsl(var(--border))',
               borderRadius: 'var(--apple-radius-lg)',
               padding: '1.25rem',
             }}
@@ -457,14 +455,12 @@ const Dashboard: React.FC = () => {
 
           {/* ── Your progress (below Practice) ─────────────────── */}
           <motion.section
-            className="stats-row"
+            className="stats-row glass-card"
             aria-label="Your progress"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
             style={{
-              background: 'hsl(var(--card))',
-              border: '1px solid hsl(var(--border))',
               borderRadius: 'var(--apple-radius-lg)',
               padding: '1.25rem',
             }}
@@ -877,8 +873,6 @@ const Dashboard: React.FC = () => {
                       gap: '0.75rem',
                       padding: '0.75rem 1rem',
                       borderRadius: 'var(--apple-radius-md)',
-                      border: '1px solid hsl(var(--border))',
-                      background: 'hsl(var(--card))',
                       transition: 'background 100ms var(--apple-transition)',
                       cursor: 'pointer',
                     }}
@@ -967,11 +961,11 @@ const Dashboard: React.FC = () => {
               </motion.div>
             ) : (
               <div
+                className="glass-card"
                 style={{
                   textAlign: 'center',
                   padding: '2rem 1rem',
                   borderRadius: 'var(--apple-radius-lg)',
-                  border: '1px dashed hsl(var(--border))',
                 }}
               >
                 <p style={{ fontSize: '0.8125rem', color: 'hsl(var(--muted-foreground))', margin: '0 0 0.75rem 0' }}>
