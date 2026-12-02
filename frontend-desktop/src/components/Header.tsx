@@ -251,14 +251,14 @@ const Header: React.FC = () => {
             role="menu"
             aria-label="Account menu"
           >
-            {/* Liquid Glass fill (behind the menu content) */}
+            {/* Liquid Glass host: menu content sits above the material */}
             <LiquidGlass
-              className="lg-fill"
+              className="lg-host-auto"
               shape="rect"
               radius={GLASS.radiusPx}
               scheme={darkMenu ? 'dark' : 'light'}
               fallbackClassName="lg-popover-fallback"
-            />
+            >
             {/* Profile header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px 10px' }}>
               <span
@@ -424,6 +424,7 @@ const Header: React.FC = () => {
               <span aria-hidden="true" style={{ fontSize: 15, opacity: 0.85 }}>↪</span>
               Log out
             </DropdownItem>
+            </LiquidGlass>
           </motion.div>,
           document.body
         )
@@ -442,13 +443,13 @@ const Header: React.FC = () => {
         }}
         aria-label="Header"
       >
-        {/* Liquid Glass fill (behind the header content) */}
+        {/* Liquid Glass host: header content sits above the material */}
         <LiquidGlass
-          className="lg-fill"
+          className="lg-host-row"
           variant={GLASS.variant}
           scheme={darkMenu ? 'dark' : 'light'}
           fallbackClassName="lg-header-fallback"
-        />
+        >
         <AnimatePresence mode="wait">
           <motion.h1
             key={location.pathname}
@@ -554,6 +555,7 @@ const Header: React.FC = () => {
             </motion.button>
           </motion.div>
         )}
+        </LiquidGlass>
       </header>
 
       {dropdownNode}

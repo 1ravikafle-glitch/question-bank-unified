@@ -394,14 +394,6 @@ const DesktopSidebar: React.FC = () => {
         borderRight: '1px solid hsl(var(--border))',
       }}
     >
-      {/* Liquid Glass material background (fills the rail behind brand + nav) */}
-      <LiquidGlass
-        className="lg-fill sidebar-material"
-        variant={GLASS.variant}
-        scheme={dark ? 'dark' : 'light'}
-        fallbackClassName="sidebar-material-fallback"
-      />
-
       {/* Hairline between groups */}
       <style>{`
         .desktop-sidebar .nav-group + .nav-group {
@@ -409,6 +401,13 @@ const DesktopSidebar: React.FC = () => {
         }
       `}</style>
 
+      {/* Liquid Glass host: brand + nav are slotted above the material */}
+      <LiquidGlass
+        className="lg-host sidebar-material"
+        variant={GLASS.variant}
+        scheme={dark ? 'dark' : 'light'}
+        fallbackClassName="sidebar-material-fallback"
+      >
       {/* Brand area — 56px row, level with the header */}
       <Link to="/" className="px-5 flex items-center gap-3 hover:opacity-80 transition-opacity" style={{ height: 56, flexShrink: 0 }}>
         <ForestryLogo size={32} />
@@ -477,6 +476,7 @@ const DesktopSidebar: React.FC = () => {
           );
         })}
       </nav>
+      </LiquidGlass>
     </aside>
   );
 };
