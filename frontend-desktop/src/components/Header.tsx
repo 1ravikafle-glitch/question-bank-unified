@@ -439,7 +439,6 @@ const Header: React.FC = () => {
           left: 'var(--sidebar-w)',
           right: 0,
           height: 'var(--header-h)',
-          padding: '0 5%',
           borderColor: 'hsl(var(--border))',
         }}
         aria-label="Header"
@@ -447,6 +446,8 @@ const Header: React.FC = () => {
         {/* Liquid Glass host: header content sits above the material */}
         <LiquidGlass
           host="row"
+          shape="rect"
+          radius={0}
           className="lg-host-row"
           variant={GLASS.variant}
           scheme={darkMenu ? 'dark' : 'light'}

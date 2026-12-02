@@ -122,6 +122,20 @@
   height: 100% !important;
 }
 
+/* The header owns 5% gutters. A normally-flowed host only covers the content
+   box, which leaves the gutter strips unglassed on both sides. Break the host
+   out to the header's padding box and hand the gutters to the content. */
+header[aria-label='Header'] > .lg-host-row {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+header[aria-label='Header'] > .lg-host-row > .lg-content-row {
+  padding: 0 5%;
+  box-sizing: border-box;
+}
+
 /* Content sits above the material. */
 .lg-content,
 .lg-content-auto {
